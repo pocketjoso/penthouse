@@ -1,4 +1,4 @@
-import csstree from 'css-tree'
+import * as csstree from 'css-tree'
 
 export default function ruleSelectorRemover (ast, selectorNodeMap, selectors) {
   selectors = new Set(selectors)
@@ -14,7 +14,7 @@ export default function ruleSelectorRemover (ast, selectorNodeMap, selectors) {
 
       // filter out non-critical selectors
       rule.prelude.children = rule.prelude.children.filter(
-        (selectorNode, item, list) => {
+        (selectorNode, _item, _list) => {
           let decision = selectorNodeMap.get(selectorNode)
           if (typeof decision === 'string') {
             decision = selectors.has(decision)
@@ -24,7 +24,7 @@ export default function ruleSelectorRemover (ast, selectorNodeMap, selectors) {
       )
 
       // remove the rule if no selector is left
-      if (rule.prelude.children.isEmpty()) {
+      if (rule.prelude.children.size === 0) {
         list.remove(item)
       }
     }

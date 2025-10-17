@@ -1,4 +1,4 @@
-import csstree from 'css-tree'
+import * as csstree from 'css-tree'
 import debug from 'debug'
 
 const debuglog = debug('penthouse:css-cleanup:embeddedbase64Remover')
@@ -15,7 +15,7 @@ export default function embeddedbase64Remover (ast, maxEmbeddedBase64Length) {
       csstree.walk(declaration, {
         visit: 'Url',
         enter: function (url) {
-          const value = url.value.value
+          const value = url.value
           if (
             BASE64_ENCODE_PATTERN.test(value) &&
             value.length > maxEmbeddedBase64Length

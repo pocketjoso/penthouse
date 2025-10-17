@@ -1,4 +1,4 @@
-import csstree from 'css-tree'
+import * as csstree from 'css-tree'
 import cssMediaQuery from 'css-mediaquery'
 import debug from 'debug'
 
@@ -14,7 +14,7 @@ function _isMatchingMediaQuery (mediaQuery, matchConfig) {
   let mediaAST
   try {
     mediaAST = cssMediaQuery.parse(mediaQuery)
-  } catch (e) {
+  } catch {
     // cant parse, most likely browser cant either
     return false
   }
@@ -134,4 +134,4 @@ function nonMatchingMediaQueryRemover (
   return ast
 }
 
-module.exports = nonMatchingMediaQueryRemover
+export default nonMatchingMediaQueryRemover

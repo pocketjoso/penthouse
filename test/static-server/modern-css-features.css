@@ -1,0 +1,41 @@
+/* Modern CSS Features Test - Critical Features Only */
+
+/* @container - Container Queries */
+@container card (min-width: 400px) {
+  .card-title {
+    font-size: 2rem;
+  }
+}
+
+/* @layer - Cascade Layers */
+@layer utilities {
+  .text-center {
+    text-align: center;
+  }
+}
+
+/* @layer - Empty layer ordering declaration (must be kept!) */
+@layer reset, base, components;
+
+/* @property - Custom Properties with Types */
+@property --my-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: blue;
+}
+
+/* Regular selectors that should apply */
+body {
+  font-family: sans-serif;
+  color: var(--my-color);
+}
+
+.card {
+  container-type: inline-size;
+  container-name: card;
+}
+
+.card-title {
+  font-size: 1rem;
+}
+

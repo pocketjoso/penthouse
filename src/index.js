@@ -1,7 +1,7 @@
-import fs from 'fs'
+import fs from 'node:fs'
 import debug from 'debug'
 
-import generateCriticalCss from './core'
+import generateCriticalCss from './core.js'
 import {
   launchBrowserIfNeeded,
   closeBrowser,
@@ -11,7 +11,7 @@ import {
   closeBrowserPage,
   addJob,
   removeJob
-} from './browser'
+} from './browser.js'
 
 const debuglog = debug('penthouse')
 
@@ -35,6 +35,12 @@ function exitHandler (exitCode) {
   closeBrowser({ forceClose: true })
   process.exit(typeof exitCode === 'number' ? exitCode : 0)
 }
+
+// function exitHandler () {
+
+//   closeBrowser({ forceClose: true })
+//   gracefulExit()
+// }
 
 function readFilePromise (filepath, encoding) {
   return new Promise((resolve, reject) => {
@@ -178,19 +184,19 @@ const generateCriticalCssWrapped = async function generateCriticalCssWrapped (
   return formattedCss
 }
 
-module.exports = async function (options, callback) {
+export default async function penthouse (options, callback) {
   process.on('exit', exitHandler)
   process.on('SIGTERM', exitHandler)
   process.on('SIGINT', exitHandler)
 
   addJob()
-  function cleanupAndExit ({ returnValue, error = null }) {
+  async function cleanupAndExit ({ returnValue, error = null }) {
     process.removeListener('exit', exitHandler)
     process.removeListener('SIGTERM', exitHandler)
     process.removeListener('SIGINT', exitHandler)
     removeJob()
 
-    closeBrowser({
+    await closeBrowser({
       unstableKeepBrowserAlive: options.unstableKeepBrowserAlive
     })
 
@@ -213,12 +219,14 @@ module.exports = async function (options, callback) {
       options = Object.assign({}, options, { cssString })
     } catch (err) {
       debuglog('error reading css file: ' + options.css + ', error: ' + err)
-      return cleanupAndExit({ error: err })
+      return await cleanupAndExit({ error: err })
     }
   }
   if (!options.cssString) {
     debuglog('Passed in css is empty')
-    return cleanupAndExit({ error: new Error('css should not be empty') })
+    return await cleanupAndExit({
+      error: new Error('css should not be empty')
+    })
   }
 
   const width = parseInt(options.width || DEFAULT_VIEWPORT_WIDTH, 10)
@@ -231,8 +239,10 @@ module.exports = async function (options, callback) {
       height
     })
     const criticalCss = await generateCriticalCssWrapped(options)
-    return cleanupAndExit({ returnValue: criticalCss })
+    return await cleanupAndExit({ returnValue: criticalCss })
   } catch (err) {
-    return cleanupAndExit({ error: err })
+    return await cleanupAndExit({ error: err })
   }
 }
+
+export { PAGE_UNLOADED_DURING_EXECUTION_ERROR_MESSAGE } from './core.js'

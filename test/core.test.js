@@ -1,9 +1,10 @@
+import { describe, it, expect } from 'vitest'
 import path from 'path'
-import penthouse from '../lib/'
+import penthouse from '../src/index.js'
 import { readFileSync as read } from 'fs'
-import normaliseCss from './util/normaliseCss'
+import normaliseCss from './util/normaliseCss.js'
 
-import { PAGE_UNLOADED_DURING_EXECUTION_ERROR_MESSAGE } from '../lib/core'
+import { PAGE_UNLOADED_DURING_EXECUTION_ERROR_MESSAGE } from '../src/core.js'
 
 describe('penthouse core tests', () => {
   function staticServerFileUrl (file) {
@@ -209,7 +210,7 @@ describe('penthouse core tests', () => {
       })
   })
 
-  it('should throw explicit error if page unloads during critical css generation', done => {
+  it('should throw explicit error if page unloads during critical css generation', () => {
     return penthouse({
       url: staticServerFileUrl('infinite-page-refresh.html'),
       cssString: '.doesNotMatterHere {}',
@@ -217,14 +218,72 @@ describe('penthouse core tests', () => {
       height: 450
     })
       .then(() => {
-        done(new Error('did not throw explicit page unload error'))
+        throw new Error('did not throw explicit page unload error')
       })
       .catch(err => {
         if (err.message === PAGE_UNLOADED_DURING_EXECUTION_ERROR_MESSAGE) {
-          done()
+          // Test passes
         } else {
-          done(new Error('did not throw explicit page unload error, but instead: ' + err))
+          throw new Error('did not throw explicit page unload error, but instead: ' + err)
         }
+      })
+  })
+
+  /* ==Modern CSS Features== */
+  it('should keep modern CSS features (@container, @layer, @property)', () => {
+    var modernCssFilePath = path.join(__dirname, 'static-server', 'modern-css-features.css')
+    var modernCss = read(modernCssFilePath).toString()
+
+    return penthouse({
+      url: staticServerFileUrl('modern-css-features.html'),
+      css: modernCssFilePath
+    })
+      .then(result => {
+        // Verify modern CSS features that are critical are kept
+        expect(result).toContain('@container')
+        expect(result).toContain('@layer')
+        expect(result).toContain('@property')
+      })
+  })
+
+  it('should keep empty @layer declarations for cascade ordering', () => {
+    const cssWithEmptyLayer = '@layer reset, base, components; @layer components { .btn { color: blue; } } body { margin: 0; }'
+
+    return penthouse({
+      url: page1FileUrl,
+      cssString: cssWithEmptyLayer
+    })
+      .then(result => {
+        // Empty @layer declaration should be kept (css-tree outputs it as comma-separated list)
+        expect(result).toContain('@layer reset,base,components')
+        expect(result).toContain('@layer components')
+      })
+  })
+
+  it('should keep all @container queries without size filtering', () => {
+    // Test that container queries are kept regardless of size
+    const cssWithLargeContainer = `
+      #box1 { container-type: inline-size; container-name: card; }
+      @container card (min-width: 5000px) {
+        #box1 { font-size: 3rem; }
+      }
+      @container card (min-width: 200px) {
+        #box1 { font-size: 1rem; }
+      }
+    `
+
+    return penthouse({
+      url: page1FileUrl,
+      cssString: cssWithLargeContainer,
+      width: 1300,
+      height: 900
+    })
+      .then(result => {
+        // Both small and large container queries should be kept
+        // (they both apply to #box1 which is in page1.html)
+        expect(result).toContain('@container')
+        expect(result).toContain('5000px')
+        expect(result).toContain('200px')
       })
   })
 })

@@ -1,4 +1,4 @@
-import csstree from 'css-tree'
+import * as csstree from 'css-tree'
 import debug from 'debug'
 
 const debuglog = debug('penthouse:preformatting:selectors-profile')
@@ -95,7 +95,7 @@ export default async function buildSelectorProfile (
 
   csstree.walk(ast, {
     visit: 'Rule',
-    enter: function (rule, item, list) {
+    enter: function (rule, _item, _list) {
       // ignore rules inside @keyframes at-rule
       if (
         this.atrule &&
@@ -121,7 +121,7 @@ export default async function buildSelectorProfile (
       if (addedRule) return
 
       // collect selectors and build a map
-      rule.prelude.children.each(selectorNode => {
+      rule.prelude.children.forEach(selectorNode => {
         const selector = normalizeSelector(
           selectorNode,
           forceInclude,

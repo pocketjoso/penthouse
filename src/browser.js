@@ -73,10 +73,13 @@ export async function launchBrowserIfNeeded ({ getBrowser, width, height }) {
 
 export async function closeBrowser ({ forceClose, unstableKeepBrowserAlive }) {
   if (browser && (forceClose || !unstableKeepBrowserAlive)) {
-    if (ongoingJobs > 0) {
+    if (ongoingJobs > 0 && !forceClose) {
       debuglog('keeping browser open as ongoingJobs: ' + ongoingJobs)
     } else if (browser && browser.close) {
-      browser.close()
+      if (forceClose && ongoingJobs > 0) {
+        debuglog('force closing browser despite ongoingJobs: ' + ongoingJobs)
+      }
+      await browser.close() // FIXED: Now properly awaiting browser close
       browser = null
       _browserLaunchPromise = null
       debuglog('closed browser')
@@ -113,7 +116,7 @@ export async function browserIsRunning () {
     // will throw 'Not opened' error if browser is not running
     await browser.version()
     return true
-  } catch (e) {
+  } catch {
     return false
   }
 }
@@ -205,7 +208,7 @@ export async function closeBrowserPage ({
         debuglog('now try to close browser page')
         await page.close()
       }
-    } catch (err) {
+    } catch {
       debuglog('failed to close browser page (ignoring)')
     }
   }
