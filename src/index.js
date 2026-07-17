@@ -127,7 +127,7 @@ const generateCriticalCssWrapped = async function generateCriticalCssWrapped (
       unstableKeepOpenPages:
         options.unstableKeepOpenPages ||
         _UNSTABLE_KEEP_ALIVE_MAX_KEPT_OPEN_PAGES,
-      tryParentsDisplayNone: options.tryParentsDisplayNone || false
+      excludeSelectorsWithDisplayNoneParent: options.excludeSelectorsWithDisplayNoneParent || false
     })
   } catch (e) {
     const page = await pagePromise.then(({ page }) => page)

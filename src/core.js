@@ -287,7 +287,7 @@ async function pruneNonCriticalCssLauncher ({
   maxElementsToCheckPerSelector,
   unstableKeepBrowserAlive,
   allowedResponseCode,
-  tryParentsDisplayNone
+  excludeSelectorsWithDisplayNoneParent
 }) {
   let _hasExited = false
   // hacky to get around _hasExited only available in the scope of this function
@@ -482,7 +482,7 @@ async function pruneNonCriticalCssLauncher ({
           selectors,
           renderWaitTime,
           maxElementsToCheckPerSelector,
-          tryParentsDisplayNone
+          excludeSelectorsWithDisplayNoneParent
         })
         .then(criticalSelectors => {
           debuglog('pruneNonCriticalSelectors done')

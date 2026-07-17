@@ -3,7 +3,7 @@
 export default function pruneNonCriticalSelectors ({
   selectors,
   maxElementsToCheckPerSelector,
-  tryParentsDisplayNone
+  excludeSelectorsWithDisplayNoneParent
 }) {
   console.log('debug: pruneNonCriticalSelectors init')
   var h = window.innerHeight
@@ -24,7 +24,7 @@ export default function pruneNonCriticalSelectors ({
     var originalClearStyle = element.style.clear || ''
     element.style.clear = 'none'
     var aboveFold = element.getBoundingClientRect().top < h
-    if(aboveFold && tryParentsDisplayNone) {
+    if(aboveFold && excludeSelectorsWithDisplayNoneParent) {
       var current = element.parentElement;
       do {
         if (isElementAboveFoldCache.has(element)) {
