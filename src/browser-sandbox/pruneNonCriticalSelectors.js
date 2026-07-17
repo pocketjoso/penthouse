@@ -31,16 +31,16 @@ export default function pruneNonCriticalSelectors ({
     }
 
     var aboveFold = element.getBoundingClientRect().top < h
-    if(aboveFold && excludeSelectorsWithDisplayNoneParent) {
-      var current = element.parentElement;
+    if (aboveFold && excludeSelectorsWithDisplayNoneParent) {
+      var current = element.parentElement
       do {
         if (isElementAboveFoldCache.has(element)) {
           aboveFold = isElementAboveFoldCache.has(element)
-          break;
+          break
         }
-        if(getComputedStyle(current).display === 'none') {
-          aboveFold = false;
-          break;
+        if (window.getComputedStyle(current).display === 'none') {
+          aboveFold = false
+          break
         }
         current = current.parentElement
       } while (current)
